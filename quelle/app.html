@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Finanzieren</title>
+<meta name="claude:search" content="Eine Lern-App auf Deutsch zur Prüfungsvorbereitung im Bereich Finanzieren mit Dashboard, Quiz, Lernkarten mit Wiederholungsplan, Lückentexten, Zuordnungsübungen und Fehlertraining. Eine Prüfungssimulation spielt ein Beratungsgespräch als Chat mit Kundenfragen, Einwänden und Fachfragen und wertet pro Phase aus. Dunkles, schlichtes Design für das Handy; Fortschritt bleibt auf dem Gerät gespeichert.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: ruhig, präzise, ermutigend – ein Trainingsheft, kein Spielzeug.
+   IDEA: Schweizer Fahrplan – große hängende Zahlen (Tage bis zur Prüfung, Fortschritt), klare Linien.
+   PICTURE: der Countdown und die Themen-Fortschrittsbalken; in der Simulation der Chat selbst.
+   COLOUR and TYPE: Nacht-Schwarz, Weiß, Signalrot als einziger Akzent; Archivo breit/fett + Archivo.
+   LAYOUT: eine Spalte bis 720px, linke Kante streng, untere Navigationsleiste am Handy. */
+:root{color-scheme:dark;--bg:#0e0e0e;--sf:#191919;--sf2:#232323;--ln:#2e2e2e;--ink:#f3f3f1;--mu:#a3a3a0;--ac:#e4002b;--acI:#fff;--ok:#33c27a;--okb:rgba(51,194,122,.14);--no:#ff7a66;--nob:rgba(255,122,102,.14);--mid:#e8b440;--midb:rgba(232,180,64,.14)}
+:root[data-theme=light]{color-scheme:light;--bg:#ffffff;--sf:#f3f3f1;--sf2:#e9e9e6;--ln:#d9d9d5;--ink:#111;--mu:#5d5d59;--ok:#13804b;--okb:rgba(19,128,75,.1);--no:#c0341d;--nob:rgba(192,52,29,.09);--mid:#9a6a00;--midb:rgba(154,106,0,.1)}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;padding-bottom:84px}
+h1,h2,h3{font-stretch:112%;font-weight:800;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,7vw,44px)}h2{font-size:24px}h3{font-size:18px;font-stretch:100%}
+p{margin:0 0 10px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:18px max(4vw,16px) 24px}
+.top{display:flex;align-items:center;gap:12px;padding:14px max(4vw,16px);max-width:760px;margin:0 auto;border-bottom:3px solid var(--ink)}
+.top b{font-stretch:112%;font-weight:800;font-size:18px;flex:1}
+.top .mark{width:14px;height:14px;background:var(--ac);flex:none}
+.icon-btn{background:none;border:0;min-width:44px;min-height:44px;color:var(--mu);font-size:14px;padding:0 6px}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--ln);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav.tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:60px;color:var(--mu);text-decoration:none;font-size:13px;font-weight:600}
+nav.tabs a svg{width:22px;height:22px}
+nav.tabs a.on{color:var(--ink)}nav.tabs a.on svg{color:var(--ac)}
+@media(min-width:900px){nav.tabs{position:sticky;top:0;bottom:auto;border:0;border-bottom:1px solid var(--ln);max-width:760px;margin:0 auto}body{padding-bottom:0}}
+.card{background:var(--sf);border-radius:14px;padding:18px;margin:0 0 14px}
+.lbl{color:var(--mu);font-size:14px;margin:0 0 6px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 18px;border-radius:12px;border:1px solid var(--ln);background:var(--sf2);font-weight:700;text-decoration:none;color:var(--ink)}
+.btn.pri{background:var(--ac);border-color:var(--ac);color:var(--acI)}
+.btn.full{width:100%}
+.btn.ghost{background:none}
+.btn:disabled{opacity:.45;cursor:default}
+.big{font-stretch:125%;font-weight:800;font-size:clamp(64px,20vw,112px);line-height:.9;letter-spacing:-.02em}
+.hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:end;padding:8px 0 20px;border-bottom:1px solid var(--ln);margin-bottom:18px}
+.hero .big{color:var(--ac)}
+.hero p{margin:0;color:var(--mu)}
+.meter{height:10px;background:var(--sf2);border-radius:6px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--ink);border-radius:6px}
+.meter.ac i{background:var(--ac)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 14px}
+.stat{background:var(--sf);border-radius:14px;padding:14px;text-decoration:none;color:var(--ink);display:block}
+.stat b{display:block;font-stretch:125%;font-weight:800;font-size:32px;line-height:1}
+.stat span{font-size:13px;color:var(--mu)}
+.topic{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;padding:14px 0;border-top:1px solid var(--ln);text-decoration:none;color:var(--ink);align-items:center}
+.topic .meter{grid-column:1/-1}
+.tbtn{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center;padding:14px 16px;margin:0 0 10px;border:1px solid var(--ln);border-radius:12px;background:var(--sf2);text-decoration:none;color:var(--ink);min-height:64px}
+.tbtn:hover,.tbtn:active{border-color:var(--ac)}
+.tbtn b{font-size:16px}.tbtn .go{color:var(--ac);font-weight:700;font-size:14px;white-space:nowrap}
+.tbtn .meter{grid-column:1/-1;height:8px;background:var(--bg)}
+.tbtn small{grid-column:1/-1;color:var(--mu);font-size:13px;margin-top:-4px}
+.topic em{font-style:normal;color:var(--mu);font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.mode{background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:16px;text-align:left;min-height:110px;display:flex;flex-direction:column;gap:4px}
+.mode b{font-size:17px}.mode span{color:var(--mu);font-size:14px}
+.mode .n{margin-top:auto;font-weight:800;font-stretch:125%;font-size:22px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}
+.chip{flex:none;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--ln);background:none;font-size:14px;font-weight:600}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.qhead{display:flex;justify-content:space-between;gap:10px;color:var(--mu);font-size:14px;margin-bottom:10px}
+.prog{height:4px;background:var(--sf2);margin:0 0 16px}.prog i{display:block;height:100%;background:var(--ac)}
+.q{font-size:21px;font-weight:700;line-height:1.3;margin:0 0 16px}
+.opt{display:block;width:100%;text-align:left;padding:14px 16px;min-height:52px;border-radius:12px;border:1px solid var(--ln);background:var(--sf);margin:0 0 10px;font-size:16px;line-height:1.4}
+.opt.ok{border-color:var(--ok);background:var(--okb)}.opt.no{border-color:var(--no);background:var(--nob)}
+.opt:disabled{cursor:default;color:var(--ink)}
+.fb{border-radius:12px;padding:14px 16px;margin:6px 0 14px;border-left:4px solid var(--mu);background:var(--sf)}
+.fb.ok{border-color:var(--ok)}.fb.no{border-color:var(--no)}.fb.mid{border-color:var(--mid)}
+.fb b{display:block;margin-bottom:4px}
+.src{color:var(--mu);font-size:13px}
+.flash{background:var(--sf);border-radius:16px;padding:24px 20px;min-height:220px;display:flex;flex-direction:column;justify-content:center;border:1px solid var(--ln)}
+.flash .back{border-top:1px dashed var(--ln);margin-top:16px;padding-top:16px;font-size:17px}
+.rate{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.rate .btn{flex-direction:column;gap:0;font-size:14px;padding:6px;min-height:58px;line-height:1.2}
+.rate .r0{border-color:var(--no)}.rate .r1{border-color:var(--mid)}.rate .r2{border-color:var(--ok)}
+.cloze{font-size:18px;line-height:2.1;margin:0 0 16px}
+.blank{display:inline-block;min-width:84px;min-height:36px;padding:0 10px;margin:0 2px;border:0;border-bottom:2px solid var(--ac);background:var(--sf2);border-radius:6px 6px 0 0;font-weight:700;line-height:36px;vertical-align:baseline}
+.blank.sel{outline:2px solid var(--ac)}
+.blank.ok{border-color:var(--ok);background:var(--okb)}.blank.no{border-color:var(--no);background:var(--nob)}
+.bank{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.bank button{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--ln);background:var(--sf);font-weight:600}
+.bank button.used{opacity:.3}
+.match{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.match .col{display:flex;flex-direction:column;gap:8px}
+.match button{min-height:56px;padding:8px 10px;border-radius:10px;border:1px solid var(--ln);background:var(--sf);text-align:left;font-size:15px;line-height:1.3}
+.match button.sel{border-color:var(--ac);outline:2px solid var(--ac)}
+.match button.done{border-color:var(--ok);background:var(--okb);opacity:.65}
+.match button.bad{border-color:var(--no);background:var(--nob)}
+.sum h3{margin:18px 0 6px}
+.sum ul{margin:0;padding-left:20px}.sum li{margin:0 0 6px}
+details.acc{border-top:1px solid var(--ln)}
+details.acc summary{list-style:none;padding:16px 0;display:flex;justify-content:space-between;gap:10px;font-weight:700;cursor:pointer;min-height:44px}
+details.acc summary::after{content:"+";color:var(--ac);font-size:22px;line-height:1}
+details.acc[open] summary::after{content:"–"}
+.search{width:100%;min-height:50px;border-radius:12px;border:1px solid var(--ln);background:var(--sf);padding:0 16px;font-size:16px}
+.hit{padding:12px 0;border-top:1px solid var(--ln)}
+.hit mark{background:var(--midb);color:inherit;border-radius:3px}
+.gl dt{font-weight:700;margin-top:12px}.gl dd{margin:2px 0 0;color:var(--ink)}
+/* Chat */
+.chat{display:flex;flex-direction:column;gap:12px;margin-bottom:16px}
+.msg{max-width:88%;padding:12px 14px;border-radius:16px;line-height:1.45}
+.msg .who{display:block;font-size:12px;color:var(--mu);margin-bottom:3px;font-weight:700}
+.msg.k{background:var(--sf2);border-bottom-left-radius:4px;align-self:flex-start}
+.msg.p{background:var(--sf2);border-bottom-left-radius:4px;align-self:flex-start;border-left:3px solid var(--ac)}
+.msg.b{background:var(--ink);color:var(--bg);border-bottom-right-radius:4px;align-self:flex-end}
+.msg.b .who{color:inherit;opacity:.7}
+.sys{align-self:center;font-size:13px;color:var(--mu);text-align:center;padding:4px 10px;border-top:1px solid var(--ln);border-bottom:1px solid var(--ln);width:100%}
+.cust{border:2px solid var(--ink);border-radius:14px;padding:16px;margin-bottom:14px}
+.cust ul{margin:8px 0 0;padding-left:20px}
+.checks label{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--ln);cursor:pointer;min-height:44px}
+.checks input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:var(--ac)}
+textarea{width:100%;min-height:96px;border-radius:12px;border:1px solid var(--ln);background:var(--sf);padding:12px;font-size:16px;resize:vertical}
+.model{background:var(--sf);border-radius:12px;padding:14px 16px;margin:10px 0;border-left:4px solid var(--ok)}
+.phase{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;margin:0 0 14px}
+.phase .meter{grid-column:1/-1}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:20px;z-index:20}
+.dialog{background:var(--sf);border-radius:16px;padding:22px;max-width:420px;width:100%}
+.input{min-height:48px;border-radius:10px;border:1px solid var(--ln);background:var(--sf2);padding:0 12px;font-size:16px}
+.note{font-size:13px;color:var(--mu)}
+.empty{padding:28px 0;text-align:center;color:var(--mu)}
+.sticky-act{position:sticky;bottom:84px;background:linear-gradient(transparent,var(--bg) 30%);padding-top:18px}
+@media(min-width:900px){.sticky-act{bottom:0}}
+@media(max-width:380px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.modes{grid-template-columns:minmax(0,1fr)}.mode{min-height:0}}
+@media(prefers-reduced-motion:no-preference){.msg.new{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
+/* Alles Antippbare sieht antippbar aus */
+.stat{background:var(--sf2);border:1.5px solid var(--ln);display:flex;flex-direction:column;gap:2px}
+.stat::after{content:"Öffnen →";color:var(--ac);font-weight:700;font-size:13px;margin-top:auto;padding-top:8px}
+.stat:hover,.stat:active,.mode:hover,.mode:active{border-color:var(--ac)}
+.mode{background:var(--sf2);border:1.5px solid var(--ln);color:var(--ink);cursor:pointer}
+.mode::after{content:"Starten →";color:var(--ac);font-weight:700;font-size:14px;padding-top:6px}
+.mode .n{font-size:18px}
+.mode .n::after{content:" Aufgaben";font-size:13px;font-weight:600;font-stretch:100%;color:var(--mu)}
+.stat:active,.mode:active,.tbtn:active,.btn:active,.opt:active{transform:scale(.98)}
+.seg{display:flex;height:16px;border-radius:8px;overflow:hidden;background:var(--sf2)}.seg i{display:block;height:100%}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
+</style>
+</head>
+<body>
+<header class="top"><span class="mark" aria-hidden="true"></span><b id="appTitle">Finanzieren</b><a class="btn" href="#einstellungen" style="min-height:40px;padding:0 12px;font-size:14px">⚙ Einstellungen</a></header>
+<nav class="tabs" aria-label="Hauptnavigation">
+  <a href="#start" data-tab="start"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Start</a>
+  <a href="#lernen" data-tab="lernen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="14" height="14" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v12"/></svg>Lernen</a>
+  <a href="#simulation" data-tab="simulation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v10H9l-5 4z"/></svg>Simulation</a>
+  <a href="#wissen" data-tab="wissen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Wissen</a>
+</nav>
+<main class="wrap" id="view"><p>Lädt …</p></main>
+<div id="modal"></div>
+<div id="gate" class="overlay" style="background:var(--bg);display:none" role="dialog" aria-modal="true" aria-labelledby="gh">
+  <form class="dialog" id="gf" style="background:none;max-width:380px" autocomplete="off">
+    <span class="mark" style="display:block;width:18px;height:18px;background:var(--ac);margin-bottom:18px"></span>
+    <h1 id="gh">Hallo Katharina</h1>
+    <p class="note" style="margin:10px 0 18px;font-size:15px">Bitte gib das Passwort ein, um deine Lernplattform zu öffnen.</p>
+    <input class="input" id="gp" type="password" placeholder="Passwort" aria-label="Passwort" style="width:100%;margin-bottom:10px" autocomplete="off">
+    <p id="ge" class="note" style="color:var(--no);min-height:20px;margin:0 0 8px" aria-live="polite"></p>
+    <button class="btn pri full" type="submit">Öffnen</button>
+  </form>
+</div>
+
+<script type="application/json" id="course-data">/*COURSE*/</script>
+<script>
+{
+/* ================= Daten & Speicher ================= */
+const COURSE = JSON.parse(document.getElementById('course-data').textContent);
+const T = COURSE.topics, I = COURSE.items, SIM = COURSE.sim;
+const byId = Object.fromEntries(I.map(x => [x.id, x]));
+const topicById = Object.fromEntries(T.map(t => [t.id, t]));
+const KEY = 'lernplattform:' + COURSE.meta.id + ':v1';
+const blank = () => ({ items: {}, days: {}, examDate: '', goal: 30, filter: [], sim: { seen: {}, runs: [] } });
+let S = blank(), storageOk = true;
+try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(blank(), JSON.parse(raw)); } catch (e) { storageOk = false; }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { storageOk = false; } };
+
+/* ================= Hilfen ================= */
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pad = n => String(n).padStart(2, '0');
+const ymd = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const today = () => ymd(new Date());
+const addDays = (s, n) => { const [y, m, d] = s.split('-').map(Number); return ymd(new Date(y, m - 1, d + n)); };
+const daysBetween = (a, b) => { const [y1, m1, d1] = a.split('-').map(Number), [y2, m2, d2] = b.split('-').map(Number); return Math.round((new Date(y2, m2 - 1, d2) - new Date(y1, m1 - 1, d1)) / 864e5); };
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
+const src = s => s && s.length ? 'Quelle: S. ' + s.join(', ') : '';
+const $ = id => document.getElementById(id);
+const view = $('view');
+const st = id => S.items[id] || (S.items[id] = { n: 0, ok: 0, bad: 0, last: null, box: 0, due: '' });
+const IV = [0, 1, 2, 3, 5, 8];
+const known = x => { const s = S.items[x.id]; if (!s) return false; return x.t === 'card' ? s.box >= 2 : s.last === 1; };
+const isWrong = x => { const s = S.items[x.id]; return !!s && s.last === 0; };
+const isDue = x => { const s = S.items[x.id]; return !s || !s.due || s.due <= today(); };
+const bump = () => { const d = today(); S.days[d] = (S.days[d] || 0) + 1; };
+function record(id, res) { // res: 1 / 0.5 / 0
+  const s = st(id), x = byId[id];
+  s.n++; if (res === 1) s.ok++; if (res === 0) s.bad++;
+  s.last = res;
+  if (x.t === 'card') {
+    if (res === 1) s.box = Math.min(s.box + 1, 5);
+    else if (res === 0) s.box = 0;
+    else s.box = Math.max(1, Math.min(s.box, 2));
+    s.due = addDays(today(), res === 1 ? IV[s.box] : res === 0 ? 0 : 1);
+  }
+  s.ts = Date.now(); bump(); save();
+}
+const filtered = (list) => S.filter.length ? list.filter(x => S.filter.includes(x.tp)) : list;
+const topicStats = tp => { const its = I.filter(x => x.tp === tp); const k = its.filter(known).length; const seen = its.filter(x => S.items[x.id]).length; return { total: its.length, known: k, seen, p: pct(k, its.length) }; };
+function streak() { let n = 0, d = today(); if (!S.days[d]) d = addDays(d, -1); while (S.days[d]) { n++; d = addDays(d, -1); } return n; }
+
+/* ================= Router ================= */
+let session = null; // laufende Lerneinheit
+let run = null;     // laufende Simulation
+try { if (S.simRun) run = S.simRun; } catch (e) {}
+const routes = { start: rStart, lernen: rLernen, simulation: rSim, wissen: rWissen, einstellungen: rSettings, quiz: () => startSession('quiz'), karten: () => startSession('karten'), luecken: () => startSession('luecken'), zuordnen: () => startSession('zuordnen'), fehler: () => startSession('fehler'), mix: () => startSession('mix'), uebung: rSession };
+function go() {
+  const h = (location.hash || '#start').slice(1);
+  let r = h;
+  if (h.startsWith('thema-')) r = 'thema';
+  const tab = { start: 'start', thema: 'start', einstellungen: 'start', simulation: 'simulation', wissen: 'wissen' }[r] || 'lernen';
+  document.querySelectorAll('nav.tabs a').forEach(a => a.classList.toggle('on', a.dataset.tab === tab));
+  if (r === 'thema') rTopic(h.slice(6)); else (routes[r] || rStart)();
+  window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', go);
+const nav = h => { if (location.hash === '#' + h) go(); else location.hash = h; };
+
+/* ================= Start / Dashboard ================= */
+function rStart() {
+  const d = today(), done = S.days[d] || 0, P = planToday(), goal = P.goal;
+  const EX = S.examDate || COURSE.meta.examDate || '';
+  const left = EX ? daysBetween(d, EX) : null;
+  const dueCards = I.filter(x => x.t === 'card' && S.items[x.id] && isDue(x)).length;
+  const newCards = I.filter(x => x.t === 'card' && !S.items[x.id]).length;
+  const wrong = I.filter(isWrong).length;
+  const tot = I.length, kn = I.filter(known).length;
+  const last = S.sim.runs[S.sim.runs.length - 1];
+  const weakest = T.map(t => ({ t, s: topicStats(t.id) })).sort((a, b) => a.s.p - b.s.p)[0];
+  let heroNum, heroTxt;
+  if (left === null) { heroNum = null; }
+  else if (left > 0) { heroNum = left; heroTxt = `<b>${left === 1 ? 'Tag' : 'Tage'} bis zur Prüfung</b><br>${esc(longDate(EX))}`; }
+  else if (left === 0) { const [hh, mm] = (COURSE.meta.examTime || '00:00').split(':').map(Number); const now = new Date(); const ms = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hh, mm) - now; heroNum = ms > 0 ? Math.ceil(ms / 36e5) : '✓'; heroTxt = ms > 0 ? `<b>${Math.ceil(ms / 36e5) === 1 ? 'Stunde' : 'Stunden'} bis zur Prüfung</b><br>Heute${timeTxt()}. Viel Erfolg!` : '<b>Heute ist Prüfungstag.</b><br>Viel Erfolg!'; }
+  else { heroNum = '✓'; heroTxt = 'Prüfung war am ' + esc(fmtDate(EX)) + '.'; }
+  const practiced = I.filter(x => S.items[x.id] && !known(x)).length, unseen = tot - kn - practiced;
+  const simRuns = S.sim.runs.slice(-3), simAvg = simRuns.length ? Math.round(simRuns.reduce((a, r) => a + r.total, 0) / simRuns.length) : null;
+  const kp = pct(kn, tot);
+  const ready = kp >= 85 && simAvg !== null && simAvg >= 75 ? ['Richtig gut vorbereitet', 'Stoff sitzt und die Simulationen laufen. So kann die Prüfung kommen.', 'var(--ok)']
+    : kp >= 85 ? ['Stoff sitzt', simAvg === null ? 'Jetzt noch ein paar Simulationen, dann bist du richtig gut vorbereitet.' : 'Die Simulationen gehen noch besser – übe die Themen, die dort gefehlt haben.', 'var(--ok)']
+    : kp >= 60 ? ['Auf gutem Weg', 'Der Großteil sitzt. Fehlertraining und die schwächsten Themen bringen dich ans Ziel.', 'var(--mid)']
+    : kp >= 25 ? ['Mitten drin', 'Bleib beim Tagesziel, dann ist bis Montagabend alles durch.', 'var(--mid)']
+    : ['Los geht’s', 'Starte mit „Jetzt lernen“ – jeden Tag ein Stück, bis Montagabend ist alles durch.', 'var(--mu)'];
+  view.innerHTML = `
+  ${heroNum === null ? `<section class="hero" style="grid-template-columns:minmax(0,1fr)"><h1>Wann ist deine Prüfung?</h1><div class="row"><input class="input" type="date" id="hd" style="flex:1" aria-label="Prüfungsdatum"><span class="note">Dann zählt hier der Countdown.</span></div></section>` : `<section class="hero"><div class="big">${heroNum}</div><p>${heroTxt}</p></section>`}
+  <section class="card" style="border:2px solid ${ready[2]};margin-top:4px">
+    <p class="lbl">Wie gut bin ich vorbereitet?</p>
+    <div class="row" style="align-items:flex-end;gap:14px;margin-bottom:12px"><span class="big" style="font-size:clamp(56px,16vw,84px);color:${ready[2]}">${kp}%</span><span style="flex:1;min-width:150px"><b style="font-size:20px;display:block;line-height:1.2">${ready[0]}</b></span></div>
+    <div class="seg" role="img" aria-label="${kn} sicher, ${practiced} geübt, ${unseen} noch offen"><i style="width:${pct(kn, tot)}%;background:var(--ok)"></i><i style="width:${pct(practiced, tot)}%;background:var(--mid)"></i></div>
+    <div class="row" style="gap:6px 16px;margin-top:10px;font-size:14px"><span><span class="dot" style="background:var(--ok)"></span>${kn} sicher</span><span><span class="dot" style="background:var(--mid)"></span>${practiced} geübt, noch nicht sicher</span><span><span class="dot" style="background:var(--sf2);outline:1px solid var(--ln)"></span>${unseen} noch offen</span></div>
+    <p class="note" style="margin:10px 0 0">Simulation: ${simAvg === null ? 'noch keine gemacht' : 'Ø ' + simAvg + ' % (letzte ' + simRuns.length + ')'} · von ${tot} Aufgaben insgesamt</p>
+  </section>
+  <div class="card">
+    <div class="row" style="justify-content:space-between"><span class="lbl" style="margin:0">Tagesziel</span><span class="lbl" style="margin:0">${done} / ${goal} Aufgaben${streak() > 1 ? ' · ' + streak() + ' Tage in Folge' : ''}</span></div>
+    <div class="meter ac" style="margin:8px 0 14px"><i style="width:${Math.min(100, pct(done, goal))}%"></i></div>
+    <a class="btn pri full" href="#mix">${done >= goal ? 'Ziel erreicht – weiterüben' : 'Jetzt lernen'}</a>
+    <p class="note" style="margin:10px 0 0">${P.txt}</p>
+  </div>
+  <div class="stats">
+    <a class="stat" href="#karten"><b>${dueCards + newCards}</b><span>Karten offen${newCards ? ' (' + newCards + ' neu)' : ''}</span></a>
+    <a class="stat" href="#fehler"><b>${wrong}</b><span>im Fehlertraining</span></a>
+    <a class="stat" href="#simulation"><b>${last ? last.total + '%' : '–'}</b><span>letzte Simulation</span></a>
+  </div>
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:6px"><h3>Themen</h3></div>
+    <p class="note" style="margin-bottom:12px">Tippe auf ein Thema, um genau seine Fragen zu lernen und die Zusammenfassung zu lesen. „Sicher“ = zuletzt richtig bzw. Karte mindestens zweimal gewusst.</p>
+    ${T.map(t => { const s = topicStats(t.id); return `<a class="tbtn" href="#thema-${t.id}"><b>${esc(t.title)}</b><span class="go">Lernen →</span><div class="meter"><i style="width:${s.p}%"></i></div><small>${s.known} von ${s.total} sicher</small></a>`; }).join('')}
+  </div>
+  ${weakest && weakest.s.p < 80 ? `<div class="card"><p class="lbl">Empfehlung</p><p>Am wenigsten sicher bist du bei <b>${esc(weakest.t.title)}</b>.</p><a class="btn full" href="#thema-${weakest.t.id}">Thema öffnen</a></div>` : ''}
+  ${storageOk ? '' : '<p class="note">Hinweis: Dein Browser erlaubt hier kein Speichern. Der Fortschritt geht beim Schließen verloren.</p>'}`;
+  const b = $('setDate'); if (b) b.onclick = () => nav('einstellungen');
+  const hd = $('hd'); if (hd) hd.onchange = () => { if (hd.value) { S.examDate = hd.value; save(); rStart(); } };
+}
+function planToday() {
+  // Lernplan: bis zum Abend vor der Prüfung alle Aufgaben einmal sicher. Tagesziel wird einmal pro Tag festgelegt.
+  const d = today(), EX = S.examDate || COURSE.meta.examDate;
+  S.plan = S.plan || {};
+  if (!EX) return { goal: 30, txt: '' };
+  const end = addDays(EX, -1), dl = daysBetween(d, end) + 1;
+  const open = I.filter(x => !known(x)).length;
+  const endTxt = ['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'][(() => { const [y, m, dd] = end.split('-').map(Number); return new Date(y, m - 1, dd).getDay(); })()] + 'abend (' + fmtDate(end).slice(0, -4) + ')';
+  if (dl < 1) return { goal: 30, txt: 'Heute nur noch locker wiederholen – am besten eine Simulation und die Fehler.' };
+  if (!S.plan[d]) { S.plan[d] = Math.max(20, Math.ceil(((S.days[d] || 0) + open) / dl)); save(); }
+  const g = S.plan[d];
+  return { goal: g, txt: `<b>Plan: bis ${endTxt} ist alles durch.</b> Noch ${open} von ${I.length} Aufgaben offen, verteilt auf ${dl} ${dl === 1 ? 'Tag' : 'Tage'} – heute ${g} Aufgaben plus eine Simulation. Tippe so oft auf „Jetzt lernen“, bis der Balken voll ist.` };
+}
+const fmtDate = s => { const [y, m, d] = s.split('-'); return `${+d}.${+m}.${y}`; };
+const timeTxt = () => COURSE.meta.examTime ? ', ' + COURSE.meta.examTime + ' Uhr' : '';
+const longDate = s => { const [y, m, d] = s.split('-').map(Number); return ['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'][new Date(y, m - 1, d).getDay()] + ', ' + fmtDate(s) + timeTxt(); };
+
+/* ================= Thema ================= */
+function rTopic(id) {
+  const t = topicById[id]; if (!t) return rStart();
+  const s = topicStats(id);
+  const n = k => I.filter(x => x.tp === id && x.t === k).length;
+  view.innerHTML = `<p class="lbl"><a href="#start" style="color:inherit">← Start</a></p><h1>${esc(t.title)}</h1>
+  <div class="meter" style="margin:14px 0 6px"><i style="width:${s.p}%"></i></div><p class="note">${s.known} von ${s.total} Aufgaben sicher</p>
+  <div class="modes" style="margin:16px 0">
+    <button class="mode" data-m="quiz"><b>Quiz</b><span>Multiple Choice</span><span class="n">${n('mc')}</span></button>
+    <button class="mode" data-m="karten"><b>Lernkarten</b><span>Wissen abfragen</span><span class="n">${n('card')}</span></button>
+    <button class="mode" data-m="luecken"><b>Lückentext</b><span>Begriffe einsetzen</span><span class="n">${n('cloze')}</span></button>
+    <button class="mode" data-m="zuordnen"><b>Zuordnen</b><span>Paare finden</span><span class="n">${n('match')}</span></button>
+  </div>
+  <h2 style="margin-top:26px">Zusammenfassung</h2>
+  <div class="sum">${sumHtml(t)}</div>`;
+  view.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { S.filter = [id]; save(); nav(b.dataset.m); });
+}
+const sumHtml = t => t.summary.map(sec => `<h3>${esc(sec.h)}</h3><ul>${sec.pts.map(p => `<li>${esc(p)}</li>`).join('')}</ul><p class="src">${src(sec.src)}</p>`).join('');
+
+/* ================= Lernen ================= */
+function filterChips() {
+  return `<div class="chips" role="group" aria-label="Thema wählen"><button class="chip ${S.filter.length ? '' : 'on'}" data-f="">Alle Themen</button>${[...T].sort((a, b) => S.filter.includes(b.id) - S.filter.includes(a.id)).map(t => `<button class="chip ${S.filter.includes(t.id) ? 'on' : ''}" data-f="${t.id}">${esc(t.short)}</button>`).join('')}</div>`;
+}
+function bindChips(re) {
+  view.querySelectorAll('[data-f]').forEach(b => b.onclick = () => {
+    const f = b.dataset.f;
+    S.filter = !f || (S.filter.length === 1 && S.filter[0] === f) ? [] : [f];
+    save(); re(); const ch = view.querySelector('.chips'); if (ch) ch.scrollLeft = 0;
+  });
+}
+function rLernen() {
+  const F = filtered(I);
+  const c = k => F.filter(x => x.t === k).length;
+  const due = F.filter(x => x.t === 'card' && isDue(x)).length;
+  const wrong = F.filter(isWrong).length;
+  view.innerHTML = `<h1>Lernen</h1><p class="note" style="margin:8px 0 14px">Wähle Themen und eine Übungsart.</p>${filterChips()}
+  <div class="modes" style="margin-top:8px">
+    <a class="mode" href="#mix" style="text-decoration:none;color:inherit;grid-column:1/-1;border-color:var(--ac)"><b>Gemischt üben</b><span>Quiz, Karten und Lückentexte abwechselnd – ideal für jeden Tag</span></a>
+    <a class="mode" href="#quiz" style="text-decoration:none;color:inherit"><b>Quiz</b><span>Multiple Choice mit Erklärung</span><span class="n">${c('mc')}</span></a>
+    <a class="mode" href="#karten" style="text-decoration:none;color:inherit"><b>Lernkarten</b><span>${due} fällig</span><span class="n">${c('card')}</span></a>
+    <a class="mode" href="#luecken" style="text-decoration:none;color:inherit"><b>Lückentext</b><span>Begriffe einsetzen</span><span class="n">${c('cloze')}</span></a>
+    <a class="mode" href="#zuordnen" style="text-decoration:none;color:inherit"><b>Zuordnen</b><span>Paare finden</span><span class="n">${c('match')}</span></a>
+    <a class="mode" href="#fehler" style="text-decoration:none;color:inherit;grid-column:1/-1"><b>Fehlertraining</b><span>Nur, was du zuletzt falsch hattest. Richtig beantwortet = raus aus der Liste.</span><span class="n">${wrong}</span></a>
+  </div>`;
+  bindChips(rLernen);
+}
+
+/* ================= Lerneinheit ================= */
+function pick(list, n) {
+  // Priorität: falsch > neu > selten gesehen > Rest; innerhalb zufällig
+  const score = x => { const s = S.items[x.id]; if (!s) return 1; if (s.last === 0) return 0; if (s.last === 0.5) return 1.5; return 2 + s.n * 0.3 + Math.random(); };
+  return shuffle(list).sort((a, b) => score(a) - score(b)).slice(0, n);
+}
+const NAMES = { quiz: 'Quiz', karten: 'Lernkarten', luecken: 'Lückentext', zuordnen: 'Zuordnen', fehler: 'Fehlertraining', mix: 'Gemischt' };
+function startSession(kind, force) {
+  const F = filtered(I);
+  let q = [];
+  if (kind === 'quiz') q = pick(F.filter(x => x.t === 'mc'), 10);
+  if (kind === 'luecken') q = pick(F.filter(x => x.t === 'cloze'), 6);
+  if (kind === 'zuordnen') q = pick(F.filter(x => x.t === 'match'), 4);
+  if (kind === 'fehler') q = shuffle(F.filter(isWrong)).slice(0, 20);
+  if (kind === 'karten') {
+    const cards = F.filter(x => x.t === 'card');
+    const due = cards.filter(x => S.items[x.id] && isDue(x)).sort((a, b) => (S.items[a.id].box - S.items[b.id].box));
+    const fresh = shuffle(cards.filter(x => !S.items[x.id]));
+    q = [...due, ...fresh].slice(0, 15);
+    if (!q.length && force) q = shuffle(cards).slice(0, 15);
+  }
+  if (kind === 'mix') {
+    const mc = pick(F.filter(x => x.t === 'mc'), 5), cl = pick(F.filter(x => x.t === 'cloze'), 2);
+    const cd = [...F.filter(x => x.t === 'card' && S.items[x.id] && isDue(x)), ...shuffle(F.filter(x => x.t === 'card' && !S.items[x.id]))].slice(0, 5);
+    q = shuffle([...mc, ...cl, ...cd]);
+  }
+  if (!q.length) {
+    const msg = kind === 'fehler' ? 'Keine Fehler offen – stark! Fehler sammeln sich hier, sobald du im Quiz, Lückentext oder bei Karten etwas falsch hast.' : kind === 'karten' ? 'Heute sind keine Karten mehr fällig.' : 'Für diese Auswahl gibt es keine Aufgaben.';
+    view.innerHTML = `<h1>${NAMES[kind]}</h1>${filterChips()}<p class="empty">${msg}</p>${kind === 'karten' ? '<button class="btn pri full" id="force">Trotzdem Karten üben</button>' : ''}<a class="btn full" href="#lernen" style="margin-top:10px">Zurück</a>`;
+    bindChips(() => startSession(kind)); const f = $('force'); if (f) f.onclick = () => startSession('karten', true);
+    return;
+  }
+  session = { kind, q: q.map(x => x.id), i: 0, res: [], again: new Set() };
+  if (location.hash !== '#uebung') { history.replaceState(null, '', '#uebung'); }
+  rSession();
+}
+function rSession() {
+  if (!session) return nav('lernen');
+  if (session.i >= session.q.length) return rDone();
+  const x = byId[session.q[session.i]], tp = topicById[x.tp];
+  const head = `<div class="qhead"><span>${NAMES[session.kind]} · ${esc(tp.short)}</span><span>${session.i + 1} / ${session.q.length}</span></div><div class="prog"><i style="width:${pct(session.i, session.q.length)}%"></i></div>`;
+  ({ mc: itemMC, card: itemCard, cloze: itemCloze, match: itemMatch })[x.t](x, head);
+}
+function next(res, x) {
+  session.res.push({ id: x.id, res });
+  if (x.t === 'card' && res === 0 && !session.again.has(x.id)) { session.again.add(x.id); session.q.push(x.id); }
+  session.i++; rSession();
+}
+const nextBtn = (label = 'Weiter') => `<div class="sticky-act"><button class="btn pri full" id="nx">${label}</button></div>`;
+
+function itemMC(x, head) {
+  const opts = shuffle(x.o.map((t, i) => ({ t, ok: i === 0 })));
+  view.innerHTML = `${head}<p class="q">${esc(x.q)}</p><div id="opts">${opts.map((o, i) => `<button class="opt" data-i="${i}">${esc(o.t)}</button>`).join('')}</div><div id="fb"></div>`;
+  view.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+    const o = opts[+b.dataset.i];
+    view.querySelectorAll('.opt').forEach((bb, j) => { bb.disabled = true; if (opts[j].ok) bb.classList.add('ok'); });
+    if (!o.ok) b.classList.add('no');
+    record(x.id, o.ok ? 1 : 0);
+    $('fb').innerHTML = `<div class="fb ${o.ok ? 'ok' : 'no'}"><b>${o.ok ? 'Richtig' : 'Leider falsch'}</b>${o.ok ? '' : 'Richtig ist: ' + esc(x.o[0]) + '<br>'}${esc(x.e || '')}<div class="src">${src(x.s)}</div></div>${nextBtn()}`;
+    $('nx').onclick = () => next(o.ok ? 1 : 0, x); $('nx').focus();
+  });
+}
+function itemCard(x, head) {
+  view.innerHTML = `${head}<div class="flash"><p class="q" style="margin:0">${esc(x.q)}</p><div id="back"></div></div><div id="act"><div class="sticky-act"><button class="btn pri full" id="flip">Antwort zeigen</button></div></div>`;
+  $('flip').onclick = () => {
+    $('back').innerHTML = `<div class="back">${esc(x.a)}<div class="src" style="margin-top:8px">${src(x.s)}</div></div>`;
+    $('act').innerHTML = `<p class="note" style="margin-top:14px">Wie gut wusstest du es?</p><div class="rate"><button class="btn r0" data-r="0">Wusste ich nicht<span class="note">gleich nochmal</span></button><button class="btn r1" data-r="0.5">Unsicher<span class="note">morgen</span></button><button class="btn r2" data-r="1">Wusste ich<span class="note">später</span></button></div>`;
+    view.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { const r = +b.dataset.r; record(x.id, r); next(r, x); });
+  };
+}
+function itemCloze(x, head) {
+  const parts = x.x.split(/\[\[(.+?)\]\]/);
+  const ans = parts.filter((_, i) => i % 2);
+  const bank = shuffle([...ans, ...(x.d || [])].map((t, i) => ({ t, i })));
+  const fill = ans.map(() => null); let sel = 0, checked = false;
+  const draw = () => {
+    let k = 0;
+    const txt = parts.map((p, i) => i % 2 ? (() => { const j = k++; const f = fill[j]; const cls = checked ? (f !== null && bank[f].t === ans[j] ? 'ok' : 'no') : (j === sel ? 'sel' : ''); return `<button class="blank ${cls}" data-b="${j}" aria-label="Lücke ${j + 1}">${f !== null ? esc(bank[f].t) : '&nbsp;'}</button>`; })() : esc(p)).join('');
+    const used = new Set(fill.filter(v => v !== null));
+    view.innerHTML = `${head}<p class="lbl">Tippe die Wörter in die Lücken. Tippe eine Lücke an, um sie zu leeren.</p><div class="cloze">${txt}</div>
+    ${checked ? '' : `<div class="bank">${bank.map((b, i) => `<button data-k="${i}" class="${used.has(i) ? 'used' : ''}" ${used.has(i) ? 'disabled' : ''}>${esc(b.t)}</button>`).join('')}</div>`}
+    <div id="fb"></div>${checked ? '' : `<div class="sticky-act"><button class="btn pri full" id="chk" ${fill.includes(null) ? 'disabled' : ''}>Prüfen</button></div>`}`;
+    if (!checked) {
+      view.querySelectorAll('[data-b]').forEach(b => b.onclick = () => { const j = +b.dataset.b; if (fill[j] !== null) fill[j] = null; sel = j; draw(); });
+      view.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { let j = fill[sel] === null ? sel : fill.indexOf(null); if (j < 0) return; fill[j] = +b.dataset.k; const nx = fill.indexOf(null); sel = nx < 0 ? j : nx; draw(); });
+      $('chk').onclick = () => { checked = true; draw(); const all = fill.every((f, j) => bank[f].t === ans[j]); record(x.id, all ? 1 : 0);
+        $('fb').innerHTML = `<div class="fb ${all ? 'ok' : 'no'}"><b>${all ? 'Alles richtig' : 'Nicht ganz'}</b>${all ? '' : 'Lösung: ' + ans.map(esc).join(' · ') + '<br>'}${esc(x.e || '')}<div class="src">${src(x.s)}</div></div>${nextBtn()}`;
+        $('nx').onclick = () => next(all ? 1 : 0, x); };
+    }
+  };
+  draw();
+}
+function itemMatch(x, head) {
+  const L = x.pairs.map((p, i) => ({ t: p[0], i })), R = shuffle(x.pairs.map((p, i) => ({ t: p[1], i })));
+  const done = new Set(); let selL = null, miss = 0;
+  const draw = (bad) => {
+    view.innerHTML = `${head}<p class="q">${esc(x.q)}</p><p class="lbl">Tippe links einen Begriff und rechts das Passende.</p>
+    <div class="match"><div class="col">${L.map(l => `<button data-l="${l.i}" class="${done.has(l.i) ? 'done' : ''} ${selL === l.i ? 'sel' : ''} ${bad && bad[0] === l.i ? 'bad' : ''}" ${done.has(l.i) ? 'disabled' : ''}>${esc(l.t)}</button>`).join('')}</div>
+    <div class="col">${R.map(r => `<button data-r="${r.i}" class="${done.has(r.i) ? 'done' : ''} ${bad && bad[1] === r.i ? 'bad' : ''}" ${done.has(r.i) ? 'disabled' : ''}>${esc(r.t)}</button>`).join('')}</div></div><div id="fb" style="margin-top:14px"></div>`;
+    view.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { selL = +b.dataset.l; draw(); });
+    view.querySelectorAll('[data-r]').forEach(b => b.onclick = () => {
+      if (selL === null) return; const r = +b.dataset.r;
+      if (r === selL) { done.add(r); selL = null; } else { miss++; const bd = [selL, r]; selL = null; draw(bd); return; }
+      if (done.size === L.length) { const ok = miss === 0; record(x.id, ok ? 1 : 0); draw(); $('fb').innerHTML = `<div class="fb ${ok ? 'ok' : 'no'}"><b>${ok ? 'Fehlerfrei zugeordnet' : 'Geschafft – mit ' + miss + ' Fehlversuch' + (miss > 1 ? 'en' : '')}</b><div class="src">${src(x.s)}</div></div>${nextBtn()}`; $('nx').onclick = () => next(ok ? 1 : 0, x); }
+      else draw();
+    });
+  };
+  draw();
+}
+function rDone() {
+  const r = session.res, first = new Map(); r.forEach(z => { if (!first.has(z.id)) first.set(z.id, z.res); });
+  const vals = [...first.values()], ok = vals.filter(v => v === 1).length;
+  const wrong = [...first.entries()].filter(([, v]) => v === 0).map(([id]) => byId[id]);
+  const kind = session.kind;
+  view.innerHTML = `<section class="hero"><div class="big">${pct(ok, vals.length)}%</div><p><b>${NAMES[kind]} geschafft</b><br>${ok} von ${vals.length} beim ersten Versuch richtig bzw. gewusst</p></section>
+  ${wrong.length ? `<div class="card"><h3 style="margin-bottom:8px">Zum Wiederholen</h3>${wrong.map(x => `<div class="hit"><b>${esc(x.q || x.x.replace(/\[\[(.+?)\]\]/g, '___'))}</b><div class="note">${esc(x.t === 'mc' ? 'Richtig: ' + x.o[0] : x.t === 'card' ? x.a : x.t === 'cloze' ? 'Lösung: ' + (x.x.match(/\[\[(.+?)\]\]/g) || []).map(s => s.slice(2, -2)).join(' · ') : '')}</div><div class="src">${src(x.s)}</div></div>`).join('')}</div>` : '<p class="empty">Keine Fehler in dieser Runde.</p>'}
+  <div class="row"><button class="btn pri" id="again" style="flex:1">Noch eine Runde</button>${wrong.length ? '<a class="btn" href="#fehler" style="flex:1">Fehlertraining</a>' : ''}</div>
+  <a class="btn ghost full" href="#start" style="margin-top:10px">Zum Start</a>`;
+  $('again').onclick = () => startSession(kind, true);
+  session = null;
+}
+
+/* ================= Wissen ================= */
+function rWissen() {
+  const terms = I.filter(x => x.t === 'card' && x.term).sort((a, b) => a.term.localeCompare(b.term, 'de'));
+  view.innerHTML = `<h1>Wissen</h1><p class="note" style="margin:8px 0 14px">Deine Zusammenfassungen, ein Glossar und die Suche über alles.</p>
+  <input class="search" id="q" type="search" placeholder="Suchen, z. B. Pönale, ESIS, 50/30/300" aria-label="Suchen" autocomplete="off">
+  <div id="res"></div>
+  <div id="lib"><h2 style="margin:24px 0 6px">Zusammenfassungen</h2>
+  ${T.map(t => `<details class="acc"><summary>${esc(t.title)}</summary><div class="sum">${sumHtml(t)}</div><a class="btn full" href="#thema-${t.id}" style="margin:10px 0 16px">Dieses Thema üben</a></details>`).join('')}
+  <details class="acc"><summary>Glossar (${terms.length} Begriffe)</summary><dl class="gl">${terms.map(x => `<dt>${esc(x.term)}</dt><dd>${esc(x.a)} <span class="src">S. ${x.s.join(', ')}</span></dd>`).join('')}</dl></details>
+  <p class="note" style="margin-top:18px">${esc(COURSE.meta.note)}</p></div>`;
+  const qi = $('q');
+  qi.oninput = () => {
+    const q = qi.value.trim().toLowerCase();
+    $('lib').style.display = q.length > 1 ? 'none' : '';
+    if (q.length < 2) { $('res').innerHTML = ''; return; }
+    const hl = s => esc(s).replace(new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/[&<>"']/g, c => esc(c)), 'gi'), m => `<mark>${m}</mark>`);
+    const hits = [];
+    T.forEach(t => t.summary.forEach(sec => sec.pts.forEach(p => { if ((sec.h + ' ' + p).toLowerCase().includes(q)) hits.push({ h: t.short + ' · ' + sec.h, b: p, s: sec.src, tp: t.id }); })));
+    I.forEach(x => { if (x.t === 'card' && (x.q + ' ' + x.a).toLowerCase().includes(q)) hits.push({ h: 'Karte · ' + x.q, b: x.a, s: x.s, tp: x.tp }); });
+    $('res').innerHTML = `<p class="lbl" style="margin-top:14px">${hits.length} Treffer</p>` + hits.slice(0, 60).map(h => `<div class="hit"><div class="note">${hl(h.h)}</div><div>${hl(h.b)}</div><a class="src" href="#thema-${h.tp}">${src(h.s)} · zum Thema</a></div>`).join('');
+  };
+}
+
+/* ================= Einstellungen ================= */
+function rSettings() {
+  const counts = { card: 0, mc: 0, cloze: 0, match: 0 }; I.forEach(x => counts[x.t]++);
+  view.innerHTML = `<h1>Einstellungen</h1>
+  <div class="card" style="margin-top:16px"><label class="lbl" for="ed">Prüfungsdatum</label><p style="margin:0 0 8px"><b>${esc(longDate(S.examDate || COURSE.meta.examDate))}</b></p><p class="note" style="margin:0 0 8px">Nur ändern, falls sich der Termin verschiebt:</p><div class="row"><input class="input" type="date" id="ed" value="${esc(S.examDate || COURSE.meta.examDate)}" style="flex:1"><button class="btn" id="edc">Standard</button></div></div>
+  <div class="card"><p class="lbl">Tagesziel</p><p class="note" style="margin:0">Wird automatisch berechnet: Alle offenen Aufgaben werden auf die Tage bis zum Abend vor der Prüfung verteilt.</p></div>
+  <div class="card"><h3>Fortschritt zurücksetzen</h3><p class="note" style="margin:6px 0 12px">Löscht alle Antworten, Karten-Termine, Simulationen und Einstellungen auf diesem Gerät. Der Fortschritt wird nur auf diesem Gerät gespeichert – andere Geräte sind nicht betroffen.</p><button class="btn full" id="reset" style="border-color:var(--no);color:var(--no)">Fortschritt zurücksetzen</button></div>
+  <div class="card"><h3>Inhalt</h3><p class="note" style="margin-top:6px">${T.length} Themen · ${counts.card} Lernkarten · ${counts.mc} Quizfragen · ${counts.cloze} Lückentexte · ${counts.match} Zuordnungen · ${SIM.cases.length} Kundenfälle · ${SIM.objections.length} Einwände · ${SIM.fach.length} Fachfragen.<br>${esc(COURSE.meta.note)} Kundennamen und Beträge in der Simulation sind erfunden.</p></div>`;
+  $('ed').onchange = e => { S.examDate = e.target.value; S.plan = {}; save(); };
+  $('edc').onclick = () => { S.examDate = ''; S.plan = {}; save(); rSettings(); };
+  $('reset').onclick = () => modal(`<h3>Wirklich zurücksetzen?</h3><p class="note" style="margin:8px 0 16px">Das kann nicht rückgängig gemacht werden.</p><div class="row"><button class="btn" id="mn" style="flex:1">Abbrechen</button><button class="btn pri" id="my" style="flex:1">Zurücksetzen</button></div>`, () => {
+    $('mn').onclick = closeModal; $('my').onclick = () => { S = blank(); run = null; session = null; try { localStorage.removeItem(KEY); } catch (e) {} save(); closeModal(); nav('start'); };
+  });
+}
+function modal(html, bind) { $('modal').innerHTML = `<div class="overlay" role="dialog" aria-modal="true"><div class="dialog">${html}</div></div>`; bind && bind(); }
+function closeModal() { $('modal').innerHTML = ''; }
+
+/* ================= Simulation ================= */
+const PH = SIM.phases;
+const leastSeen = (list, n, avoid = []) => { const seen = S.sim.seen; const out = []; const pool = shuffle(list).sort((a, b) => (seen[a.id] || 0) - (seen[b.id] || 0)); for (const x of pool) { if (out.length >= n) break; if (avoid.includes(x.tp) && pool.length - out.length > n) continue; out.push(x); avoid = [...avoid, x.tp]; } return out.length < n ? pool.slice(0, n) : out; };
+function rSim() {
+  if (run && !run.done) return drawRun();
+  const runs = S.sim.runs.slice(-5).reverse();
+  const seenCases = SIM.cases.filter(c => S.sim.seen[c.id]).length;
+  view.innerHTML = `<h1>Prüfungssimulation</h1>
+  <p style="margin:10px 0 16px">Ein Beratungsgespräch wie in der Prüfung: Der Kunde stellt Fragen, wirft knifflige Einwände ein, danach kommen zwei Fachfragen. Am Ende siehst du deine Auswertung pro Phase.</p>
+  <div class="card"><p class="lbl">Wie willst du antworten?</p>
+  <div class="checks"><label><input type="radio" name="md" value="frei" ${S.simMode !== 'wahl' ? 'checked' : ''}><span><b>Frei antworten</b><br><span class="note">Laut sprechen oder tippen, dann Musterantwort aufdecken und abhaken, was du gesagt hast. Am nächsten an der echten Prüfung.</span></span></label>
+  <label><input type="radio" name="md" value="wahl" ${S.simMode === 'wahl' ? 'checked' : ''}><span><b>Antwort auswählen</b><br><span class="note">Aus 4 Beraterantworten die beste wählen. Gut zum Einstieg. Einwände und Fachfragen bleiben frei.</span></span></label></div>
+  <button class="btn pri full" id="go" style="margin-top:12px">Simulation starten</button>
+  <p class="note" style="margin-top:10px">${seenCases} von ${SIM.cases.length} Fällen schon gespielt. Neue Fälle und Fragen kommen zuerst dran.</p></div>
+  ${runs.length ? `<h3 style="margin:20px 0 6px">Letzte Durchläufe</h3>${runs.map(r => `<div class="topic" style="grid-template-columns:minmax(0,1fr) auto"><span>${esc(r.title)}<br><span class="note">${esc(fmtDate(r.d))} · ${r.mode === 'wahl' ? 'Auswahl' : 'frei'}</span></span><em>${r.total} %</em></div>`).join('')}` : ''}`;
+  $('go').onclick = () => { S.simMode = (view.querySelector('[name=md]:checked') || {}).value || 'frei'; save(); newRun(S.simMode); };
+}
+function newRun(mode) {
+  const c = leastSeen(SIM.cases, 1)[0];
+  const obj = leastSeen(SIM.objections, 2);
+  const fach = leastSeen(SIM.fach, 2);
+  const steps = c.steps.map((s, i) => ({ k: 'step', i, ph: s.ph }));
+  // Einwände nach der ersten Beratungsfrage bzw. vor der letzten einstreuen
+  const firstB = Math.max(1, steps.findIndex(s => s.ph === 'beratung'));
+  const pos = [Math.min(steps.length, firstB + 1), steps.length + 1];
+  const seq = steps.slice();
+  seq.splice(pos[0], 0, { k: 'obj', id: obj[0].id, ph: 'einwand' });
+  seq.splice(Math.min(seq.length, pos[1]), 0, { k: 'obj', id: obj[1].id, ph: 'einwand' });
+  seq.push({ k: 'sys', txt: 'Das Beratungsgespräch ist vorbei. Jetzt folgen zwei Fachfragen der Prüfer:innen.' });
+  fach.forEach(f => seq.push({ k: 'fach', id: f.id, ph: 'fach' }));
+  run = { mode, case: c.id, seq, i: 0, log: [], sc: { bedarf: [0, 0], beratung: [0, 0], einwand: [0, 0], fach: [0, 0] }, tp: {}, miss: [], stage: 'ask', done: false, d: today() };
+  run.log.push({ w: 'sys', t: 'Fall: ' + c.title });
+  run.log.push({ w: 'k', t: c.customer.intro });
+  advance(true);
+}
+const getItem = e => e.k === 'step' ? SIM.cases.find(c => c.id === run.case).steps[e.i] : e.k === 'obj' ? SIM.objections.find(o => o.id === e.id) : e.k === 'fach' ? SIM.fach.find(f => f.id === e.id) : e.k === 'follow' ? e.f : null;
+function advance(first) {
+  if (!first) run.i++;
+  while (run.i < run.seq.length && run.seq[run.i].k === 'sys') { run.log.push({ w: 'sys', t: run.seq[run.i].txt }); run.i++; }
+  if (run.i >= run.seq.length) return finishRun();
+  const e = run.seq[run.i], it = getItem(e);
+  const who = e.k === 'fach' ? 'p' : 'k';
+  run.log.push({ w: who, t: e.k === 'fach' ? it.q : it.ask });
+  run.stage = 'ask'; persistRun(); drawRun();
+}
+const persistRun = () => { S.simRun = run; save(); };
+function drawRun() {
+  const c = SIM.cases.find(x => x.id === run.case);
+  const e = run.seq[run.i], it = e ? getItem(e) : null;
+  const total = run.seq.filter(s => s.k !== 'sys').length, idx = run.seq.slice(0, run.i).filter(s => s.k !== 'sys' && s.k !== 'follow').length;
+  const L = run.log.map((m, mi) => m.w === 'sys' ? `<div class="sys">${esc(m.t)}</div>` : `<div class="msg ${m.w}${mi === run.log.length - 1 ? ' new' : ''}"><span class="who">${m.w === 'k' ? esc(c.customer.name) : m.w === 'p' ? 'Prüfer:in' : 'Du'}</span>${esc(m.t)}</div>`).join('');
+  const useChoice = run.mode === 'wahl' && e && e.k === 'step' && it.choices;
+  let act = '';
+  if (e && run.stage === 'ask') {
+    if (useChoice) {
+      run.opts = run.opts && run.opts.key === run.i ? run.opts : { key: run.i, o: shuffle(it.choices.map((ch, j) => ({ j, t: ch[0] }))) };
+      act = `<p class="lbl">Wähle deine Antwort:</p>${run.opts.o.map(o => `<button class="opt" data-c="${o.j}">${esc(o.t)}</button>`).join('')}`;
+    } else {
+      act = `<label class="lbl" for="ans">${e.k === 'fach' ? 'Erkläre ausführlich – laut oder hier tippen:' : 'Antworte als Berater:in – laut oder hier tippen:'}</label><textarea id="ans" placeholder="Deine Antwort (optional)">${esc(run.draft || '')}</textarea><div class="sticky-act"><button class="btn pri full" id="rev">Musterantwort zeigen</button></div>`;
+    }
+  }
+  if (e && run.stage === 'check') {
+    act = `<div class="model"><b>Musterantwort</b><p style="margin:6px 0 0">${esc(it.model)}</p><div class="src">${src(it.s || (run.seq[run.i].src))}</div></div><p class="lbl">Hake ab, was du gesagt hast:</p><div class="checks">${it.check.map((ch, j) => `<label><input type="checkbox" data-j="${j}"><span>${esc(ch)}</span></label>`).join('')}</div><div class="sticky-act"><button class="btn pri full" id="score">Bewerten und weiter</button></div>`;
+  }
+  if (e && run.stage === 'fb') act = run.fbHtml + `<div class="sticky-act"><button class="btn pri full" id="cont">Weiter</button></div>`;
+  view.innerHTML = `<div class="qhead"><span>Simulation · ${e ? esc(PH[e.ph] || '') : ''}</span><button class="icon-btn" id="quit" style="min-height:24px">Abbrechen</button></div><div class="prog"><i style="width:${pct(idx, total)}%"></i></div>
+  <details class="cust" ${run.i === 0 && run.stage === 'ask' ? 'open' : ''}><summary style="cursor:pointer;min-height:24px"><b>${esc(c.customer.name)}</b> · ${esc(c.customer.line)}</summary><ul>${c.customer.facts.map(f => `<li>${esc(f)}</li>`).join('')}</ul><p class="note" style="margin:8px 0 0">Fall erfunden – die Antworten stammen aus deinen Unterlagen.</p></details>
+  <div class="chat">${L}</div><div id="act">${act}</div>`;
+  const q = $('quit'); q.onclick = () => modal(`<h3>Simulation abbrechen?</h3><p class="note" style="margin:8px 0 16px">Dieser Durchlauf wird nicht gewertet.</p><div class="row"><button class="btn" id="mn" style="flex:1">Weiterspielen</button><button class="btn pri" id="my" style="flex:1">Abbrechen</button></div>`, () => { $('mn').onclick = closeModal; $('my').onclick = () => { run = null; delete S.simRun; save(); closeModal(); rSim(); }; });
+  const ta = $('ans'); if (ta) ta.oninput = () => { run.draft = ta.value; };
+  const rv = $('rev'); if (rv) rv.onclick = () => { const t = (run.draft || '').trim(); if (t) run.log.push({ w: 'b', t }); run.draft = ''; run.stage = 'check'; persistRun(); drawRun(); scrollEnd(); };
+  view.querySelectorAll('[data-c]').forEach(b => b.onclick = () => choose(+b.dataset.c));
+  const sc = $('score'); if (sc) sc.onclick = () => { const boxes = [...view.querySelectorAll('[data-j]')]; const got = boxes.filter(b => b.checked).length; const missed = boxes.filter(b => !b.checked).map(b => it.check[+b.dataset.j]); grade(got / it.check.length, missed, it); };
+  const ct = $('cont'); if (ct) ct.onclick = () => { run.stage = 'ask'; afterGrade(); };
+  if (run.stage !== 'ask' || run.i > 0) scrollEnd();
+}
+const scrollEnd = () => requestAnimationFrame(() => { const a = $('act'); if (a) a.scrollIntoView({ block: 'end', behavior: 'smooth' }); });
+function choose(j) {
+  const e = run.seq[run.i], it = getItem(e), ch = it.choices[j];
+  run.log.push({ w: 'b', t: ch[0] });
+  const r = ch[1] / 2;
+  run.fbHtml = `<div class="fb ${r === 1 ? 'ok' : r > 0 ? 'mid' : 'no'}"><b>${r === 1 ? 'Sehr gut' : r > 0 ? 'Teilweise' : 'Das passt nicht'}</b>${esc(ch[2])}</div>${r < 1 ? `<details class="acc"><summary>Musterantwort ansehen</summary><p>${esc(it.model)}</p><p class="src">${src(it.s)}</p></details>` : ''}`;
+  grade(r, r < 1 ? it.check : [], it, true);
+}
+function grade(r, missed, it, viaChoice) {
+  const e = run.seq[run.i];
+  run.sc[e.ph][0] += r; run.sc[e.ph][1] += 1;
+  const tp = it.tp || (e.k === 'follow' ? e.tp : null);
+  if (tp) { run.tp[tp] = run.tp[tp] || [0, 0]; run.tp[tp][0] += r; run.tp[tp][1] += 1; }
+  if (missed.length) run.miss.push({ q: e.k === 'fach' ? it.q : it.ask, pts: missed, s: it.s, tp });
+  run.lastR = r;
+  if (viaChoice) { run.stage = 'fb'; persistRun(); drawRun(); return; }
+  afterGrade();
+}
+function afterGrade() {
+  const e = run.seq[run.i], it = getItem(e);
+  if (e.k === 'step' && it.follow && run.lastR < 0.6) {
+    run.seq.splice(run.i + 1, 0, { k: 'follow', ph: e.ph, tp: it.tp, f: { ...it.follow, tp: it.tp, s: it.s } });
+    run.log.push({ w: 'sys', t: 'Der Kunde hakt nach …' });
+  }
+  advance();
+}
+function finishRun() {
+  const c = SIM.cases.find(x => x.id === run.case);
+  const ph = Object.entries(run.sc).filter(([, v]) => v[1]);
+  const got = ph.reduce((a, [, v]) => a + v[0], 0), max = ph.reduce((a, [, v]) => a + v[1], 0);
+  const total = pct(got, max);
+  const verdict = total >= 85 ? 'Sehr sicher – so kann die Prüfung kommen.' : total >= 65 ? 'Solide. Schließe die Lücken unten, dann sitzt es.' : total >= 45 ? 'Ausbaufähig. Wiederhole die markierten Themen.' : 'Noch üben – nimm dir die Themen unten zuerst vor.';
+  const weak = Object.entries(run.tp).map(([tp, v]) => ({ tp, p: pct(v[0], v[1]) })).filter(x => x.p < 75).sort((a, b) => a.p - b.p);
+  S.sim.seen[run.case] = (S.sim.seen[run.case] || 0) + 1;
+  run.seq.forEach(s => { if (s.id) S.sim.seen[s.id] = (S.sim.seen[s.id] || 0) + 1; });
+  S.sim.runs.push({ d: run.d, title: c.title, mode: run.mode, total, ph: Object.fromEntries(ph.map(([k, v]) => [k, pct(v[0], v[1])])) });
+  S.sim.runs = S.sim.runs.slice(-30);
+  bump(); delete S.simRun; save();
+  const done = run; run = null;
+  view.innerHTML = `<section class="hero"><div class="big">${total}%</div><p><b>Simulation: ${esc(c.title)}</b><br>${verdict}</p></section>
+  <div class="card">${['bedarf', 'beratung', 'einwand', 'fach'].filter(k => done.sc[k][1]).map(k => { const p = pct(done.sc[k][0], done.sc[k][1]); return `<div class="phase"><span>${PH[k]}</span><em class="note">${p} %</em><div class="meter ${p < 60 ? 'ac' : ''}"><i style="width:${p}%"></i></div></div>`; }).join('')}</div>
+  ${weak.length ? `<div class="card"><h3 style="margin-bottom:8px">Diese Themen solltest du wiederholen</h3>${weak.map(w => `<a class="tbtn" href="#thema-${w.tp}"><b>${esc(topicById[w.tp].title)}</b><span class="go">Lernen →</span><small>${w.p} % in dieser Simulation</small></a>`).join('')}</div>` : ''}
+  ${done.miss.length ? `<div class="card"><h3 style="margin-bottom:8px">Was gefehlt hat</h3>${done.miss.map(m => `<div class="hit"><div class="note">${esc(m.q)}</div><ul style="margin:6px 0 0;padding-left:20px">${m.pts.map(p => `<li>${esc(p)}</li>`).join('')}</ul><div class="src">${src(m.s)}</div></div>`).join('')}</div>` : '<p class="empty">Nichts vergessen – stark!</p>'}
+  <button class="btn pri full" id="again">Neue Simulation</button><a class="btn ghost full" href="#start" style="margin-top:10px">Zum Start</a>`;
+  $('again').onclick = () => newRun(done.mode);
+  window.scrollTo(0, 0);
+}
+
+/* ================= Passwort (einfacher Sichtschutz, kein echter Schutz) ================= */
+const GATE_KEY = 'lernplattform:unlock', GATE_HASH = '1qq6n7olun';
+const cyrb = (str, seed = 7) => { let h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ seed; for (let i = 0, ch; i < str.length; i++) { ch = str.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); } h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909); h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909); return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36); };
+let unlocked = false; try { unlocked = localStorage.getItem(GATE_KEY) === GATE_HASH; } catch (e) {}
+if (!unlocked) {
+  const g = $('gate'); g.style.display = 'flex'; document.body.style.overflow = 'hidden'; setTimeout(() => $('gp').focus(), 50);
+  $('gf').onsubmit = ev => { ev.preventDefault(); const v = $('gp').value.toLowerCase().replace(/\s+/g, '');
+    if (cyrb(v) === GATE_HASH) { try { localStorage.setItem(GATE_KEY, GATE_HASH); } catch (e) {} g.remove(); document.body.style.overflow = ''; }
+    else { $('ge').textContent = 'Das Passwort stimmt leider nicht.'; $('gp').select(); } };
+}
+go();
+}
+</script>
+</body>
+</html>
