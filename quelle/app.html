@@ -640,11 +640,15 @@ function finishRun() {
 /* ================= Passwort (einfacher Sichtschutz, kein echter Schutz) ================= */
 const GATE_KEY = 'lernplattform:unlock', GATE_HASH = '1qq6n7olun';
 const cyrb = (str, seed = 7) => { let h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ seed; for (let i = 0, ch; i < str.length; i++) { ch = str.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); } h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909); h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909); return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36); };
+const hasCookie = () => { try { return document.cookie.split(';').some(c => c.trim() === 'lpunlock=' + GATE_HASH); } catch (e) { return false; } };
+const remember = () => { try { localStorage.setItem(GATE_KEY, GATE_HASH); } catch (e) {} try { document.cookie = 'lpunlock=' + GATE_HASH + ';max-age=31536000;path=/;SameSite=Lax' + (location.protocol === 'https:' ? ';Secure' : ''); } catch (e) {} };
 let unlocked = false; try { unlocked = localStorage.getItem(GATE_KEY) === GATE_HASH; } catch (e) {}
+if (!unlocked && hasCookie()) unlocked = true;
+if (unlocked) remember(); // beide Speicherorte auffrischen
 if (!unlocked) {
   const g = $('gate'); g.style.display = 'flex'; document.body.style.overflow = 'hidden'; setTimeout(() => $('gp').focus(), 50);
   $('gf').onsubmit = ev => { ev.preventDefault(); const v = $('gp').value.toLowerCase().replace(/\s+/g, '');
-    if (cyrb(v) === GATE_HASH) { try { localStorage.setItem(GATE_KEY, GATE_HASH); } catch (e) {} g.remove(); document.body.style.overflow = ''; }
+    if (cyrb(v) === GATE_HASH) { remember(); g.remove(); document.body.style.overflow = ''; }
     else { $('ge').textContent = 'Das Passwort stimmt leider nicht.'; $('gp').select(); } };
 }
 go();
